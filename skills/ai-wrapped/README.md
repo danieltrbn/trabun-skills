@@ -1,5 +1,14 @@
 # ai-wrapped
 
+<p>
+  <img src="screenshots/01.jpg" width="15%" alt="">
+  <img src="screenshots/02.jpg" width="15%" alt="">
+  <img src="screenshots/03.jpg" width="15%" alt="">
+  <img src="screenshots/04.jpg" width="15%" alt="">
+  <img src="screenshots/05.jpg" width="15%" alt="">
+  <img src="screenshots/06.jpg" width="15%" alt="">
+</p>
+
 Год работы с ИИ в духе Spotify Wrapped: 50+ карточек 9:16 и 1:1 и страница, где их отмечаешь
 и скачиваешь. Работает в Claude Code, Codex, claude.ai и ChatGPT.
 
