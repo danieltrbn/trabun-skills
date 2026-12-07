@@ -811,7 +811,7 @@ def build(sessions, source, nfiles, since=None, until=None):
     if not since and source in ('claude-code', 'codex'):
         first = dt.datetime.fromisoformat(d0)
         if (first - dt.datetime(first.year, 1, 1)).days > 31:
-            why = ('либо работы раньше не было, либо Claude Code удалил старые логи (настройка cleanupPeriodDays в ~/.claude/settings.json, по умолчанию 30 дней)'
+            why = ('либо работы раньше не было, либо старые логи Claude Code удалены'
                    if source == 'claude-code' else 'либо работы раньше не было, либо сессии Codex с этого компьютера удалены')
             warn.append(f"логи есть только с {d0[8:10]}.{d0[5:7]}: {why}. Год собран с этой даты")
     warn += COV['notes']
