@@ -11,71 +11,53 @@
 Колода идёт сюжетом: зацепка → год во времени → чем жил → смешное → как ты говоришь с ИИ →
 масштаб и деньги → кто ты → прогноз. Дизайн выбирается сам: оранжевый для Claude, зелёный для ChatGPT и Codex.
 
-## Установка одной ссылкой
+## Установка
 
-Вставьте в чат с ассистентом ссылку на эту страницу и напишите «Установи скилл»:
+Архив скилла: [ai-wrapped.zip](https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip).
+
+### Claude Code и Codex
+
+Вставьте в чат ссылку на эту страницу и напишите «Установи скилл» — ассистент скачает архив
+и положит скилл в нужную папку:
 
 ```
 https://github.com/danieltrbn/trabun-skills/tree/main/skills/ai-wrapped
 ```
 
-Claude Code и Codex поставят скилл сами. В claude.ai и ChatGPT ассистент не может менять
-настройки аккаунта — он даст ссылку на ZIP и покажет, куда его загрузить. Это одна минута.
-
-## Для ассистента: как установить
-
-Готовый архив: https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip
-Внутри — папка `ai-wrapped/` с `SKILL.md` в корне. Определи, где ты работаешь, и сделай шаги своей среды.
-
-### Claude Code
-
-Скачай архив и распакуй в папку личных скиллов. Перед запуском покажи команды человеку.
+Или сами в терминале. Claude Code:
 
 ```bash
 curl -fsSL -o /tmp/ai-wrapped.zip https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip
 mkdir -p ~/.claude/skills && unzip -oq /tmp/ai-wrapped.zip -d ~/.claude/skills
 ```
 
-Windows (PowerShell):
-
-```powershell
-Invoke-WebRequest https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip -OutFile $env:TEMP\ai-wrapped.zip
-Expand-Archive $env:TEMP\ai-wrapped.zip -DestinationPath $HOME\.claude\skills -Force
-```
-
-Проверь, что появился `~/.claude/skills/ai-wrapped/SKILL.md`. Скажи человеку перезапустить сессию
-(или набрать `/skills`) и запустить скилл фразой «сделай wrapped».
-Только для одного проекта — распакуй в `.claude/skills/` внутри проекта.
-
-### Codex
-
-То же самое, но папка скиллов Codex — `~/.agents/skills`:
+Codex — то же, но в папку `~/.agents/skills`:
 
 ```bash
 curl -fsSL -o /tmp/ai-wrapped.zip https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip
 mkdir -p ~/.agents/skills && unzip -oq /tmp/ai-wrapped.zip -d ~/.agents/skills
 ```
 
-Codex подхватывает новые скиллы сам; если скилл не виден в `/skills` — перезапусти Codex.
-Только для одного репозитория — распакуй в `.agents/skills/` в корне репозитория.
+Windows (PowerShell), Claude Code:
+
+```powershell
+Invoke-WebRequest https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip -OutFile $env:TEMP\ai-wrapped.zip
+Expand-Archive $env:TEMP\ai-wrapped.zip -DestinationPath $HOME\.claude\skills -Force
+```
+
+Потом начните новую сессию — скилл появится в `/skills`.
 
 ### claude.ai (сайт и приложение Claude)
 
-Сам установить скилл ты не можешь — дай человеку ссылку на архив и эти шаги:
-
-1. Скачать [ai-wrapped.zip](https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip). Не распаковывать.
-2. Settings → Capabilities → включить «Code execution and file creation»
-   (в новом меню настроек — «Create and edit files»). Без этого скиллы не работают.
-3. Customize → Skills (claude.ai/customize/skills) → «+» → «Create skill» → «Upload a skill» → выбрать архив.
-4. В новом чате написать «сделай wrapped».
+1. Скачайте [ai-wrapped.zip](https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip). Распаковывать не нужно.
+2. Settings → Capabilities → включите «Code execution and file creation»
+   (в новом меню настроек — «Create and edit files»).
+3. Customize → Skills → «+» → «Create skill» → «Upload a skill» → выберите архив.
 
 ### ChatGPT
 
-Сам установить скилл ты не можешь — дай человеку ссылку на архив и эти шаги:
-
-1. Скачать [ai-wrapped.zip](https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip).
-2. В боковой панели — Plugins → вкладка Skills → Add → Upload from your computer → выбрать архив.
-3. Дождаться проверки скилла и в новом чате написать «сделай wrapped».
+1. Скачайте [ai-wrapped.zip](https://github.com/danieltrbn/trabun-skills/raw/main/dist/ai-wrapped.zip).
+2. В боковой панели — Plugins → вкладка Skills → Add → Upload from your computer → выберите архив.
 
 ## Как запустить
 
