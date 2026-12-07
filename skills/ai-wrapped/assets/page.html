@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/*TITLE*/</title>
+<style id="fontcss">/*FONTS*/</style>
+<style id="cardcss">/*CARDCSS*/</style>
+<style>
+:root{--bg:#1F1714;--fg:#F3ECE2;--mute:#CDBFAF;--acc:#D97757;--accfg:#1F1714;--panel:#2A211D;--line:#3A2F29}
+body.gpt{--bg:#07110D;--fg:#E9FFF4;--mute:#B5D3C5;--acc:#19C37D;--accfg:#04140F;--panel:#10201A;--line:#1D3329}
+html,body{background:var(--bg);color:var(--fg)}
+body{font:16px/1.5 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.top{max-width:1240px;margin:0 auto;padding:40px 24px 10px}
+.eyebrow{font:700 13px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(32px,5vw,58px);line-height:1;letter-spacing:-.025em;font-weight:900;margin-top:14px;text-wrap:balance}
+.cov{margin-top:18px;max-width:78ch;padding:14px 18px;border-radius:14px;background:#FFE9A8;color:#2b2100;font-size:15px;line-height:1.45}
+.cov b{display:block;margin-bottom:4px;font-size:16px}.cov ul{margin:0;padding-left:18px}
+.cov.ok{background:transparent;color:var(--mute);padding:0;font-size:14px}
+.lead{max-width:62ch;margin-top:14px;font-size:17px;color:var(--mute);text-wrap:pretty}
+.tbar{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:22px}
+.bar-in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--panel);border-radius:99px;padding:4px}
+.seg button{font:600 15px/1 "Inter Tight",sans-serif;border:0;background:transparent;color:var(--fg);padding:10px 16px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.ghost{font:600 15px/1 "Inter Tight",sans-serif;border:1px solid var(--line);background:transparent;color:var(--fg);padding:10px 16px;border-radius:99px;cursor:pointer}
+.ghost:hover{border-color:var(--mute)}
+.go{margin-left:auto;font:800 16px/1 "Inter Tight",sans-serif;border:0;background:var(--acc);color:var(--accfg);padding:14px 22px;border-radius:99px;cursor:pointer;min-height:46px}
+.go:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{height:3px;background:var(--line);position:relative;overflow:hidden}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);width:0;transition:width .2s}
+.status{max-width:1240px;margin:0 auto;padding:10px 24px 0;font-size:14px;color:var(--mute);min-height:31px}
+.grid{max-width:1240px;margin:0 auto;padding:16px 24px 70px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.grid.square{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tile{position:relative;cursor:pointer;user-select:none}
+.tile .ph{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--panel);outline:3px solid transparent;outline-offset:3px;transition:outline-color .15s,opacity .15s}
+.grid.square .tile .ph{aspect-ratio:1}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile .wait{position:absolute;inset:0;display:grid;place-items:center;font:700 12px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.tile .wait[hidden]{display:none}
+.tile.on .ph{outline-color:var(--acc)}
+.tile:not(.on) .ph{opacity:.42}
+.tick{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid #fff;display:grid;place-items:center;color:#fff;font:900 17px/1 sans-serif}
+.tile.on .tick{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.zoom{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font:700 18px/1 sans-serif;cursor:zoom-in;display:grid;place-items:center}
+.lbl{margin-top:8px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.lbl em{font-style:normal;font:700 11px/1 "JetBrains Mono",monospace;text-transform:uppercase;background:var(--fg);color:var(--bg);border-radius:99px;padding:4px 7px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-width:94vw;max-height:92vh;border-radius:10px}
+.foot{max-width:1240px;margin:0 auto;padding:0 24px 50px;color:var(--mute);font-size:14px}
+.foot a{color:var(--fg)}
+#host{position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1}
+@media (max-width:640px){.go{margin-left:0;width:100%}.grid{grid-template-columns:repeat(2,1fr)}.grid.square{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header class="top">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="cov" id="cov" hidden></div>
+</header>
+<div class="tbar"><div class="bar-in">
+  <div class="seg" role="group" aria-label="Формат">
+    <button data-f="v" aria-pressed="true">9:16</button><button data-f="sq" aria-pressed="false">1:1</button><button data-f="both" aria-pressed="false">оба</button>
+  </div>
+  <button class="ghost" id="all">Выбрать все</button>
+  <button class="ghost" id="none">Снять все</button>
+  <button class="go" id="go" disabled>Собираю…</button>
+</div><div class="prog"><i id="pbar"></i></div></div>
+<p class="status" id="status" aria-live="polite"></p>
+<main class="grid" id="grid"></main>
+<p class="foot" id="foot"></p>
+<div class="lb" id="lb"><img alt=""></div>
+<div id="host"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>const D = JSON.parse(document.getElementById('data').textContent);</script>
+<script>/*ENGINE*/</script>
+<script>/*CARDS*/</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const theme = M.theme, TH = THEMES[theme];
+  TH.brand = M.brand;
+  document.body.classList.add(theme);
+  const slug = M.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + M.year;
+  $('#eyebrow').textContent = D.period ? `${M.product} · ${dm(D.period[0])} — ${dm(D.period[1])}.${M.year}` + (D.memory ? ' · + по памяти' : '') : `${M.product} · по памяти · ${M.year}`;
+  $('#title').textContent = `${M.brand} ${M.year}`;
+  {
+    const c = D.coverage, mc = D.memory && D.memory.coverage, ws = [...((c && c.warn) || []), ...((mc && mc.warn) || [])];
+    const facts = [c && `Прочитано ${c.read} из ${c.found} ${c.unit}` + (c.out_of_period ? `, за период — ${c.chats_period} из ${c.chats_all} чатов` : ''),
+      mc && `Память: ${mc.filled} из 12 разделов` + (mc.chats_seen ? `, просмотрено ${mc.chats_seen} чатов` : '')].filter(Boolean);
+    const box = $('#cov'); box.hidden = !facts.length && !ws.length;
+    const e = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+    if (ws.length) box.innerHTML = `<b>Отчёт может быть неполным</b><ul>${ws.map(w => `<li>${e(w)}</li>`).join('')}</ul>${facts.length ? `<div style="margin-top:6px">${e(facts.join(' · '))}</div>` : ''}`;
+    else { box.classList.add('ok'); box.textContent = facts.join(' · ') + '. Часы работы и тон — оценки.'; }
+  }
+  $('#lead').textContent = `${CARDS.length} ${pl(CARDS.length, 'карточка', 'карточки', 'карточек')} ${D.period ? 'по твоей истории' : 'по тому, что ' + M.assistant + ' помнит о тебе'} в ${M.product}. Отметь нужные, выбери формат и скачай. Картинки собираются прямо на этой странице.`;
+  $('#foot').innerHTML = 'Нажми на карточку, чтобы убрать её из набора; ⤢ — посмотреть крупно. JPEG 1080×1920 и 1080×1080. Скилл собран <a href="https://t.me/danieltrbn" target="_blank" rel="noopener">t.me/danieltrbn</a>.';
+
+  let fmt = 'v';
+  const sel = new Set(CARDS.map((_, i) => i));
+  const blobs = new Map(), thumbs = new Map(), qa = new Map();
+  const tiles = CARDS.map((c, i) => {
+    const t = document.createElement('div'); t.className = 'tile on'; t.dataset.i = i;
+    const kind = c.kind === 'hero' ? 'акцент' : c.kind === 'dense' ? 'плотная' : '';
+    t.innerHTML = `<div class="ph"><div class="wait">жду</div><span class="tick">✓</span><button class="zoom" aria-label="Открыть крупно">⤢</button></div><div class="lbl"><span></span>${kind ? `<em>${kind}</em>` : ''}</div>`;
+    t.querySelector('.lbl span').textContent = `${String(i + 1).padStart(2, '0')} · ${c.id.replace(/^акцент: /, '')}`;
+    $('#grid').appendChild(t); return t;
+  });
+  const fmtsWanted = () => fmt === 'both' ? ['v', 'sq'] : [fmt];
+  const view = () => fmt === 'sq' ? 'sq' : 'v';
+  const sync = () => {
+    tiles.forEach((t, i) => t.classList.toggle('on', sel.has(i)));
+    const files = sel.size * fmtsWanted().length;
+    const btn = $('#go');
+    if (!busy) { btn.disabled = !files; btn.textContent = files ? `Скачать ${files} ${pl(files, 'картинку', 'картинки', 'картинок')}${files > 1 ? ' · ZIP' : ''}` : 'Ничего не выбрано'; }
+  };
+  const showThumbs = () => {
+    $('#grid').classList.toggle('square', view() === 'sq');
+    tiles.forEach((t, i) => {
+      const u = thumbs.get(view() + '-' + i), ph = t.querySelector('.ph'); let im = ph.querySelector('img');
+      if (u) { if (!im) { im = document.createElement('img'); im.alt = CARDS[i].id; ph.prepend(im); } im.src = u; ph.querySelector('.wait').hidden = true; }
+      else { if (im) im.remove(); ph.querySelector('.wait').hidden = false; }
+    });
+  };
+
+  // ---------- карточка → PNG ----------
+  const css = $('#fontcss').textContent + $('#cardcss').textContent;
+  async function toBlob(card) {
+    const W = card.offsetWidth, H = card.offsetHeight, clone = card.cloneNode(true);
+    const cv = card.querySelector('canvas'), im0 = document.createElement('img');
+    im0.src = cv.toDataURL('image/png'); im0.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+    clone.querySelector('canvas').replaceWith(im0);
+    const xhtml = new XMLSerializer().serializeToString(clone);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px"><style><![CDATA[${css}]]></style>${xhtml}</div></foreignObject></svg>`;
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await im.decode(); await new Promise(r => setTimeout(r, 250));
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.drawImage(im, 0, 0); await new Promise(r => setTimeout(r, 120)); x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0);
+    const tw = 360, th = Math.round(H * tw / W), tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+    tc.getContext('2d').drawImage(c, 0, 0, tw, th);
+    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('toBlob')), 'image/jpeg', .93));
+    return { blob, thumb: tc.toDataURL('image/jpeg', .82) };
+  }
+  const host = $('#host');
+  async function renderOne(f, i) {
+    const key = f + '-' + i; if (blobs.has(key)) return;
+    host.innerHTML = '';
+    const r = await renderCard({ theme, fmt: f, card: CARDS[i], idx: i, host });
+    await new Promise(res => setTimeout(res, 40));
+    const { blob, thumb } = await toBlob(r.el);
+    blobs.set(key, blob); thumbs.set(key, thumb); qa.set(key, r.qa); host.innerHTML = '';
+    if (f === view()) { const t = tiles[i], ph = t.querySelector('.ph'); let im = ph.querySelector('img'); if (!im) { im = document.createElement('img'); im.alt = CARDS[i].id; ph.prepend(im); } im.src = thumb; ph.querySelector('.wait').hidden = true; }
+  }
+  let busy = false, queueFmt = null;
+  const prog = (done, all, txt) => { $('#pbar').style.width = (all ? done / all * 100 : 0) + '%'; $('#status').textContent = txt; };
+  async function renderAll(f, only) {
+    const list = (only || CARDS.map((_, i) => i)).filter(i => !blobs.has(f + '-' + i));
+    for (let k = 0; k < list.length; k++) {
+      prog(k, list.length, `Собираю карточки ${f === 'sq' ? '1:1' : '9:16'}: ${k + 1} из ${list.length}`);
+      try { await renderOne(f, list[k]); } catch (e) { console.error(e); }
+      await new Promise(r => setTimeout(r, 0));
+    }
+    prog(0, 0, '');
+  }
+  async function pump() {
+    if (busy) return; busy = true; $('#go').disabled = true; $('#go').textContent = 'Собираю…';
+    try { while (queueFmt) { const f = queueFmt; queueFmt = null; await renderAll(f); } }
+    finally { busy = false; $('#status').textContent = 'Готово. Отметь карточки и скачай.'; sync(); }
+  }
+
+  // ---------- zip без сжатия ----------
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function zip(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    const now = new Date(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    for (const f of files) {
+      const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data), n = data.length;
+      const h = new DataView(new ArrayBuffer(30 + name.length));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+      new Uint8Array(h.buffer).set(name, 30); parts.push(h.buffer, f.blob);
+      const c = new DataView(new ArrayBuffer(46 + name.length));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+      new Uint8Array(c.buffer).set(name, 46); cen.push(c.buffer);
+      off += 30 + name.length + n;
+    }
+    const cs = cen.reduce((a, b) => a + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cs, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, s]) => s === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
+    return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
+  }
+
+  // ---------- сохранение ----------
+  const dlp = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null) : Promise.resolve(undefined);
+  async function save(name, blob) {
+    const dl = await dlp;
+    if (dl) {
+      try { await dl.save({ filename: name, data: blob }); return 'ok'; }
+      catch (e) {
+        const c = e && e.code;
+        if (c === 'declined') return 'Сохранение отменено.';
+        if (c === 'rate_limited') return 'Окно сохранения уже открыто — закрой его и нажми ещё раз.';
+        if (c === 'host_unavailable') return 'Это приложение не умеет сохранять файлы — открой страницу в браузере на компьютере.';
+        return 'Не получилось сохранить: ' + (c || e);
+      }
+    }
+    if (dl === null) return 'Скачивание на этой странице выключено.';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'ok';
+  }
+  $('#go').addEventListener('click', async () => {
+    if (busy || !sel.size) return;
+    const idx = [...sel].sort((a, b) => a - b), fs = fmtsWanted();
+    busy = true; const btn = $('#go'); btn.disabled = true; btn.textContent = 'Готовлю…';
+    try {
+      for (const f of fs) await renderAll(f, idx);
+      const files = [];
+      for (const f of fs) for (const i of idx) { const b = blobs.get(f + '-' + i); if (b) files.push({ name: `${slug}/${f === 'sq' ? '1x1' : '9x16'}/${String(i + 1).padStart(2, '0')}.jpg`, blob: b }); }
+      let msg;
+      if (files.length === 1) msg = await save(`${slug}-${files[0].name.split('/').slice(1).join('-')}`, files[0].blob);
+      else { $('#status').textContent = 'Упаковываю ZIP…'; msg = await save(slug + '.zip', await zip(files)); }
+      $('#status').textContent = msg === 'ok' ? `Готово: ${files.length} ${pl(files.length, 'картинка', 'картинки', 'картинок')}.` : msg;
+    } catch (e) { console.error(e); $('#status').textContent = 'Ошибка: ' + e.message; }
+    finally { busy = false; sync(); }
+  });
+
+  // ---------- управление ----------
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    fmt = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    showThumbs(); sync(); queueFmt = view(); pump();
+  }));
+  $('#all').onclick = () => { CARDS.forEach((_, i) => sel.add(i)); sync(); };
+  $('#none').onclick = () => { sel.clear(); sync(); };
+  $('#grid').addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t) return; const i = +t.dataset.i;
+    if (e.target.closest('.zoom')) { const k = view() + '-' + i, b = blobs.get(k); if (b) { const lb = $('#lb'); lb.querySelector('img').src = URL.createObjectURL(b); lb.classList.add('on'); } return; }
+    sel.has(i) ? sel.delete(i) : sel.add(i); sync();
+  });
+  $('#lb').addEventListener('click', () => $('#lb').classList.remove('on'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lb').classList.remove('on'); });
+
+  window.__wrapped = { blobs, thumbs, qa, renderAll, CARDS };
+  (async () => {
+    await Promise.all(['800 100px "Inter Tight"', '900 100px "Inter Tight"', '600 100px "Inter Tight"', '500 100px "Inter Tight"', '900 italic 100px "Inter Tight"',
+      '600 100px "Source Serif 4"', '700 100px "Source Serif 4"', '500 100px "Source Serif 4"', 'italic 600 100px "Source Serif 4"', 'italic 500 100px "Source Serif 4"',
+      '700 100px "JetBrains Mono"', '600 100px "JetBrains Mono"', '800 100px "JetBrains Mono"', '700 100px "Unbounded"', '800 100px "Unbounded"']
+      .map(f => document.fonts.load(f, 'АБВабв0123$%')));
+    await document.fonts.ready;
+    sync(); queueFmt = 'v'; await pump(); window.__wrapped.ready = true;
+  })();
+})();
+</script>
+</body></html>
