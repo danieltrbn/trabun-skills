@@ -94,4 +94,4 @@ Settings → Privacy → Export data (claude.ai) или Settings → Data contro
 
 Как устроен скилл внутри — в [SKILL.md](SKILL.md).
 
-Автор — [Даниэль Трабун](https://t.me/danieltrbn), [trabun.ai](https://trabun.ai).
+Автор — [Даниил Трабун](https://t.me/danieltrbn), [trabun.ai](https://trabun.ai).
