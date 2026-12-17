@@ -1,0 +1,18 @@
+{
+  "name": "desktop-statusline-daily",
+  "version": "0.2.0",
+  "description": "Fork of centminmod/desktop-statusline 0.1.1 with a Today meter: how much of today's share of the weekly limit is used. Today's share is what is left of the week at midnight divided by the days left until the weekly reset.",
+  "author": {
+    "name": "Trabun AI-Lab (fork of George Liu's desktop-statusline)"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "cache_ttl": {
+      "type": "string",
+      "title": "Prompt-cache TTL",
+      "description": "How long your main conversation's prompt cache lives: enter 1h or 5m (anything else counts as 1h). The band marks the cache cold after this much idle time.",
+      "default": "1h"
+    }
+  }
+}

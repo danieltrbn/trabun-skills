@@ -1,0 +1,24 @@
+{
+  "title": "Мой дашборд",
+  "port": 8790,
+  "tabs": ["home", "tasks", "projects", "chats", "automation", "skills"],
+  "projects_folder": "projects",
+  "areas": [
+    {"name": "Работа", "color": "#8FB2FF"},
+    {"name": "Проекты", "color": "#FFD848"},
+    {"name": "Учёба", "color": "#C3B1FF"},
+    {"name": "Личное", "color": "#AAC7CA"}
+  ],
+  "channels": [],
+  "chats_limit": 30,
+  "brain_min_words": 80,
+  "permission_mode": "acceptEdits",
+  "bg_prefix": "Это фоновый запуск с дашборда, без чата. Отвечай по-русски, вопросов не задавай, ничего никому не отправляй и не публикуй. ",
+  "jobs": {
+    "brief": {
+      "label": "Сводка",
+      "prompt": "Прочитай brain/goals.md, README.md каждого проекта в projects/ и дела в brain/private/dashboard/tasks.json. Напиши в brain/private/dashboard/brief.md коротко, не больше 12 строк: что сдвинулось за неделю, что застряло и почему, три дела на завтра. Пиши голосом из brain/tov.md. Другие файлы не меняй.",
+      "confirm": ""
+    }
+  }
+}

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дашборд</title>
+<script>try{const t=localStorage.getItem('dash-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+/* Система «Картотека». Правила:
+   1 гротеск — смысл, моно — всё, что посчитала машина: даты, время, счётчики, подписи кнопок;
+   2 цвет закреплён за сферой (areas в config.json) и один и тот же на всех табах;
+   3 красный (--signal) — только сигнал: просрочено, сломано, ждёт ответа;
+   4 цвет плашкой, не градиентом;
+   5 линейки вместо рамок; скруглённую плитку получает только то, что живёт отдельно (карточка, панель);
+   6 цифра крупно, подпись мелко моно;
+   7 тёмная тема — не инверсия: свой набор цветов, текст на цветных плашках тёмный в обеих. */
+:root{
+  --bg:#E9E9E6;--surface:#F6F6F3;--raised:#FFFFFF;--ink:#121212;--mute:#6E6E68;--line:#D3D3CE;--signal:#F23A1D;--ok:#2F9E62;
+  --onfill:#121212;--shadow:0 12px 40px rgba(18,18,18,.12);
+  --text:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --rad:18px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D0D0E;--surface:#161618;--raised:#1F1F22;--ink:#ECECE7;--mute:#8C8C86;--line:#2B2B2E;--signal:#FF5236;--ok:#3DBA78;
+  --shadow:0 12px 40px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D0D0E;--surface:#161618;--raised:#1F1F22;--ink:#ECECE7;--mute:#8C8C86;--line:#2B2B2E;--signal:#FF5236;--ok:#3DBA78;
+  --shadow:0 12px 40px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+a{color:inherit}
+p,h1,h2,h3{margin:0;font-weight:400}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.m{font-family:var(--mono);font-size:11.5px}
+.ml{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase}
+.mu{color:var(--mute)}
+.sig{color:var(--signal)}
+
+/* шапка: название, вкладки картотеки, кнопки */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink)}
+.nav .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:20px;padding-top:14px}
+.logo{font-weight:600;font-size:17px;padding-bottom:11px;white-space:nowrap}
+.tabs{display:flex;gap:2px;align-items:end;overflow-x:auto;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:var(--surface);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-block:11px}
+.tabs .n{min-width:19px;height:17px;padding:0 5px;border-radius:5px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:10px;letter-spacing:0}
+.tabs button[aria-selected=true] .n{background:var(--bg);color:var(--ink)}
+.tabs .n.s,.tabs button[aria-selected=true] .n.s{background:var(--signal);color:#fff}
+.stamp{display:flex;align-items:center;gap:8px;padding-bottom:9px}
+
+.btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:7px 13px;border-radius:999px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:4px 9px;font-size:10px}
+.btn:disabled{opacity:.45;cursor:default}
+
+main{padding:28px 0 120px}
+h2.sec{font-size:30px;letter-spacing:-.01em;margin:0 0 18px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin:30px 0 4px}
+.lbl:first-child{margin-top:0}
+
+/* плитки — только у того, что живёт отдельно */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--surface);border-radius:var(--rad);padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{font-size:19px;letter-spacing:-.01em}
+.card .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.big{font-size:44px;line-height:1;letter-spacing:-.02em}
+
+/* строки — линейки, без рамок */
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{min-width:0;overflow-wrap:anywhere}
+.row .sub{color:var(--mute);font-size:13px;margin-top:2px}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--onfill);background:var(--line);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--signal)}
+.empty{color:var(--mute);padding:12px 0}
+
+/* дела */
+.check{all:unset;cursor:pointer;width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--ink);display:grid;place-items:center;font-size:12px}
+.check.on{background:var(--ink);color:var(--bg)}
+.done .t{color:var(--mute);text-decoration:line-through}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-bottom:8px}
+.add input,.add select,.due{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.due{padding:3px 6px;font-family:var(--mono);font-size:11px;border-radius:7px}
+.x{all:unset;cursor:pointer;color:var(--mute);padding:0 4px}.x:hover{color:var(--signal)}
+details summary{cursor:pointer;list-style:none;padding:10px 0}
+details summary::-webkit-details-marker{display:none}
+
+/* текст сводки */
+.brief{white-space:pre-wrap;font-size:14px}
+
+/* панель запусков */
+.jobs{position:fixed;right:18px;bottom:18px;width:min(380px,calc(100vw - 36px));max-height:60vh;overflow:auto;background:var(--raised);border-radius:var(--rad);box-shadow:var(--shadow);padding:14px 16px;z-index:9}
+.jobs .job{border-top:1px solid var(--line);padding:9px 0}
+.jobs .job:first-of-type{border-top:0}
+.jobs pre{white-space:pre-wrap;font-family:var(--mono);font-size:11px;margin:6px 0 0;max-height:180px;overflow:auto;color:var(--mute)}
+.err{color:var(--signal)}
+@media (max-width:720px){.nav .wrap{grid-template-columns:1fr}.stamp{display:none}.add{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <div class="logo" id="logo">Дашборд</div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="stamp">
+    <span class="m mu" id="stamp"></span>
+    <button class="btn ghost sm" id="refresh">Обновить</button>
+    <button class="btn ghost sm" id="theme" title="Тема: авто → светлая → тёмная">авто</button>
+  </div>
+</div></nav>
+<main><div class="wrap" id="view"><p class="empty">Собираю данные…</p></div></main>
+<aside class="jobs" id="jobs" hidden></aside>
+
+<script>
+const NAMES={home:'Главная',tasks:'Дела',projects:'Проекты',chats:'Чаты',automation:'Автоматика',skills:'Скиллы',channels:'Каналы'};
+let D=null, J={auth:null,jobs:[]}, tab=(location.hash||'#home').slice(1), showJobs=false;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const chatLink=id=>`claude://claude.ai/epitaxy/${encodeURIComponent(id)}`;
+const areaColor=name=>(D.areas.find(a=>a.name===name)||{}).color||'';
+const chip=name=>name?`<span class="chip" style="${areaColor(name)?`background:${esc(areaColor(name))}`:''}">${esc(name)}</span>`:'';
+const bad=s=>/fail|error|block|ошиб/i.test(s||'');
+/* сводка — простой markdown: заголовки, **жирный**, _курсив_ */
+const md=t=>esc(t).split('\n').map(l=>/^#{1,3} /.test(l)?`<b>${l.replace(/^#+ /,'')}</b>`:l).join('\n').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)_(.+?)_(?=\s|$)/g,'$1<i>$2</i>');
+const ru=d=>{if(!d)return'';const [y,m,dd]=d.slice(0,10).split('-');return `${dd}.${m}`+(d.length>10?' '+d.slice(11,16):'');};
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({error:'сервер не ответил'}));
+  if(!r.ok||j.error) throw new Error(j.error||r.statusText);
+  return j;
+}
+async function load(){
+  try{D=await api('/api/data');}catch(e){$('view').innerHTML=`<p class="err">Не собрались данные: ${esc(e.message)}</p>`;return;}
+  if(!D.tabs.includes(tab)) tab=D.tabs[0];
+  $('logo').textContent=D.title; document.title=D.title; $('stamp').textContent='собрано '+D.generated.slice(11);
+  render();
+}
+
+/* счётчики на вкладках: красный — только когда что-то просрочено или сломано */
+function badge(t){
+  if(t==='tasks'&&!D.tasks.error){const late=D.tasks.items.filter(x=>x.bucket==='overdue').length,now=D.tasks.items.filter(x=>x.bucket==='today').length;
+    return late?`<span class="n s">${late+now}</span>`:now?`<span class="n">${now}</span>`:'';}
+  if(t==='chats'&&!D.chats.error){const n=D.chats.chats.filter(c=>c.needs).length;return n?`<span class="n s">${n}</span>`:'';}
+  if(t==='automation'&&!D.automation.error){const n=D.automation.tasks.filter(x=>x.runs[0]&&bad(x.runs[0].status)).length;return n?`<span class="n s">${n}</span>`:'';}
+  return '';
+}
+function render(){
+  $('tabs').innerHTML=D.tabs.map(t=>`<button role="tab" aria-selected="${t===tab}" data-tab="${t}">${esc(NAMES[t]||t)}${badge(t)}</button>`).join('');
+  const fn=VIEWS[tab]; $('view').innerHTML=fn?fn():`<p class="empty">Таба «${esc(tab)}» нет в index.html</p>`;
+}
+const broken=k=>D[k]&&D[k].error?`<p class="err">Таб не собрался: ${esc(D[k].error)}</p>`:'';
+
+/* ── табы ── */
+function taskRow(t){
+  const late=t.bucket==='overdue';
+  return `<div class="row ${t.done?'done':''}">
+    <button class="check ${t.done?'on':''}" data-task="${t.done?'undo':'done'}" data-id="${esc(t.id)}" aria-label="${t.done?'Вернуть':'Сделано'}">${t.done?'✓':''}</button>
+    <div class="t">${esc(t.text)} ${chip(t.area)}${late?` <span class="m sig">просрочено на ${t.late_days} д.</span>`:''}</div>
+    <div>${t.done?`<span class="m mu">${ru(t.done)}</span>`:`<input class="due" type="date" value="${esc(t.due)}" data-due="${esc(t.id)}" aria-label="Срок">`}
+      <button class="x" data-task="delete" data-id="${esc(t.id)}" aria-label="Удалить">×</button></div></div>`;
+}
+const VIEWS={
+  home(){
+    const out=[];
+    if(!D.tasks.error){
+      const hot=D.tasks.items.filter(t=>t.bucket==='overdue'||t.bucket==='today');
+      out.push(`<div class="card"><div class="head"><h3>Сегодня</h3><span class="ml mu">${hot.length} дел</span></div>
+        ${hot.slice(0,7).map(taskRow).join('')||'<p class="empty">На сегодня пусто. Дела со сроком — во вкладке «Дела».</p>'}</div>`);
+    }
+    const jobs=Object.entries(D.jobs_meta);
+    if(!D.brief.error&&(jobs.length||D.brief.text)){
+      out.push(`<div class="card"><div class="head"><h3>Сводка</h3><span class="m mu">${D.brief.changed?ru(D.brief.changed):'ещё не было'}</span></div>
+        ${D.brief.text?`<div class="brief">${md(D.brief.text)}</div>`:'<p class="empty">Нажмите «Сводка» — Claude прочитает проекты и дела и напишет сюда.</p>'}
+        <div>${jobs.map(([k,v])=>`<button class="btn sm" data-run="${esc(k)}">${esc(v.label)}</button>`).join(' ')}</div></div>`);
+    }
+    if(!D.projects.error){
+      const p=D.projects.projects;
+      out.push(`<div class="card"><div class="head"><h3>Проекты</h3><span class="big">${p.length}</span></div>
+        ${p.slice(0,4).map(x=>`<div class="row"><span></span><div class="t">${esc(x.name)}</div><span class="m mu">${ru(x.changed)}</span></div>`).join('')||'<p class="empty">Пока ни одного проекта в projects/.</p>'}</div>`);
+    }
+    if(!D.chats.error){
+      const w=D.chats.chats.filter(c=>c.needs);
+      out.push(`<div class="card"><div class="head"><h3>Ждут вас</h3><span class="big ${w.length?'sig':''}">${w.length}</span></div>
+        ${w.slice(0,5).map(c=>`<div class="row"><span class="dot bad"></span><div class="t"><a href="${chatLink(c.id)}">${esc(c.title)}</a><div class="sub">${esc(c.needs)}</div></div><span></span></div>`).join('')||'<p class="empty">Ни один чат не ждёт ответа.</p>'}</div>`);
+    }
+    if(!D.brain.error){
+      const f=D.brain.files, e=f.filter(x=>x.empty);
+      out.push(`<div class="card"><div class="head"><h3>Мозг</h3><span class="ml ${e.length?'sig':'mu'}">${e.length?`не заполнено ${e.length}`:'всё заполнено'}</span></div>
+        ${f.map(x=>`<div class="row"><span class="dot ${x.empty?'bad':'ok'}"></span><div class="t">${esc(x.file)}</div><span class="m mu">${x.words} слов</span></div>`).join('')}</div>`);
+    }
+    if(!D.automation.error&&D.automation.tasks.length){
+      const a=D.automation.tasks;
+      out.push(`<div class="card"><div class="head"><h3>Автоматика</h3><span class="big">${a.length}</span></div>
+        ${a.slice(0,5).map(x=>{const r=x.runs[0];return `<div class="row"><span class="dot ${r?(bad(r.status)?'bad':'ok'):''}"></span><div class="t">${esc(x.name)}</div><span class="m mu">${r?ru(r.at):'не запускалась'}</span></div>`;}).join('')}</div>`);
+    }
+    return `<h2 class="sec">Главная</h2><div class="grid">${out.join('')}</div>`;
+  },
+  tasks(){
+    if(D.tasks.error) return broken('tasks');
+    const it=D.tasks.items, groups=[['overdue','Проверь: срок прошёл'],['today','Сегодня'],['week','На этой неделе'],['later','Потом'],['nodate','Без срока']];
+    const done=it.filter(t=>t.bucket==='done');
+    return `<h2 class="sec">Дела</h2>
+      <form class="add" id="addTask">
+        <input name="text" placeholder="Новое дело — глаголом: «Отправить смету»" required>
+        <select name="area"><option value="">сфера</option>${D.tasks.areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select>
+        <input name="due" type="date" aria-label="Срок">
+        <button class="btn">Добавить</button>
+      </form>
+      ${groups.map(([k,n])=>{const g=it.filter(t=>t.bucket===k);return g.length?`<div class="lbl"><span class="ml ${k==='overdue'?'sig':''}">${n}</span><span class="m mu">${g.length}</span></div>${g.map(taskRow).join('')}`:''}).join('')}
+      ${it.length===done.length?'<p class="empty">Открытых дел нет.</p>':''}
+      ${done.length?`<details><summary class="ml mu">Сделано (${done.length})</summary>${done.slice(-30).reverse().map(taskRow).join('')}</details>`:''}`;
+  },
+  projects(){
+    if(D.projects.error) return broken('projects');
+    const p=D.projects.projects;
+    return `<h2 class="sec">Проекты</h2><div class="grid">${p.map(x=>`<div class="card">
+      <div class="head"><h3>${esc(x.name)}</h3><span class="m mu">${ru(x.changed)}</span></div>
+      ${x.about?`<p>${esc(x.about)}</p>`:'<p class="mu">В README.md проекта пока нет описания.</p>'}
+      <div class="m mu">${x.files} файлов${x.last_note?` · последняя запись: ${esc(x.last_note)}`:''}</div>
+      ${x.git?`<div class="m mu">git ${ru(x.git.when)} · ${esc(x.git.msg)}</div>`:''}
+      <div class="m mu">${esc(x.path)}</div></div>`).join('')||'<p class="empty">В папке projects/ пока нет проектов.</p>'}</div>`;
+  },
+  chats(){
+    if(D.chats.error) return broken('chats');
+    const c=D.chats.chats;
+    return `<h2 class="sec">Чаты</h2><div class="lbl"><span class="ml">Последние ${c.length}, без архивных</span><span class="m mu">клик открывает чат в приложении</span></div>
+      ${c.map(x=>`<div class="row"><span class="dot ${x.needs?'bad':''}"></span>
+        <div class="t"><a href="${chatLink(x.id)}">${esc(x.title)}</a> ${x.group?`<span class="chip">${esc(x.group)}</span>`:''}
+          ${x.needs?`<div class="sub sig">${esc(x.needs)}</div>`:''}${x.status?`<div class="sub">${esc(x.status.slice(0,220))}</div>`:''}</div>
+        <span class="m mu">${ru(x.last)}</span></div>`).join('')||'<p class="empty">Чатов не нашлось. Дашборд читает чаты вкладки Code приложения Claude.</p>'}`;
+  },
+  automation(){
+    if(D.automation.error) return broken('automation');
+    const a=D.automation.tasks;
+    return `<h2 class="sec">Автоматика</h2>${a.map(x=>`<div class="lbl"><span>${esc(x.name)}</span><span class="m mu">${esc(x.schedule)}${x.enabled?'':' · выключена'}</span></div>
+      ${x.runs.map(r=>`<div class="row"><span class="dot ${bad(r.status)?'bad':'ok'}"></span><div class="t">${esc(r.detail||r.status||'—')}${r.needs?`<div class="sub sig">${esc(r.needs)}</div>`:''}</div>
+        <a class="m mu" href="${chatLink(r.session)}">${ru(r.at)}</a></div>`).join('')||'<p class="empty">Ещё не запускалась.</p>'}`).join('')
+      ||'<p class="empty">Задач по расписанию нет. Их заводят в приложении Claude: Code → Scheduled.</p>'}`;
+  },
+  skills(){
+    if(D.skills.error) return broken('skills');
+    const s=D.skills;
+    return `<h2 class="sec">Скиллы</h2><div class="lbl"><span class="ml">Скиллы</span><span class="m mu">${s.skills.length}</span></div>
+      ${s.skills.map(x=>`<div class="row"><span class="m mu">/</span><div class="t">${esc(x.name)}${x.manual?' <span class="chip">вручную</span>':''}<div class="sub">${esc(x.about)}</div></div><span class="m mu">${ru(x.changed)}</span></div>`).join('')}
+      ${s.mods.length?`<div class="lbl"><span class="ml">Моды</span><span class="m mu">${s.mods.length}</span></div>
+      ${s.mods.map(x=>`<div class="row"><span class="m mu">◆</span><div class="t">${esc(x.name)}<div class="sub">${esc(x.about)}</div></div><span></span></div>`).join('')}`:''}`;
+  },
+  channels(){
+    if(D.channels.error) return broken('channels');
+    return `<h2 class="sec">Каналы</h2>${D.channels.channels.map(c=>`<div class="lbl"><span>${esc(c.name||c.slug)}</span><span class="m mu">${c.subscribers?esc(c.subscribers)+' подписчиков':''}</span></div>
+      ${c.error?`<p class="err">${esc(c.error)}</p>`:c.posts.map(p=>`<div class="row"><span class="m mu">${esc(p.views)}</span>
+        <div class="t"><a href="https://t.me/${esc(c.slug)}/${esc(p.id)}" target="_blank" rel="noopener">${esc(p.text||'пост без текста')}</a></div><span class="m mu">${ru(p.when)}</span></div>`).join('')}`).join('')
+      ||'<p class="empty">Каналов нет. Добавьте в config.json: "channels": [{"slug": "имя_канала", "name": "Название"}].</p>'}`;
+  },
+};
+
+/* ── действия ── */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tab],[data-task],[data-run],[data-stop],#login,#refresh,#theme,#closeJobs');
+  if(!b) return;
+  try{
+    if(b.dataset.tab){tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();return;}
+    if(b.dataset.task){if(b.dataset.task==='delete'&&!confirm('Удалить дело насовсем?'))return;await api('/api/task',{action:b.dataset.task,id:b.dataset.id});return load();}
+    if(b.dataset.run){const m=D.jobs_meta[b.dataset.run];if(m.confirm&&!confirm(m.confirm))return;b.disabled=true;await api('/api/run',{kind:b.dataset.run});showJobs=true;return pollJobs();}
+    if(b.dataset.stop){await api('/api/stop',{id:b.dataset.stop});return pollJobs();}
+    if(b.id==='login'){await api('/api/login',{});return;}
+    if(b.id==='refresh') return load();
+    if(b.id==='closeJobs'){showJobs=false;$('jobs').hidden=true;return;}
+    if(b.id==='theme'){const order=['auto','light','dark'],cur=document.documentElement.dataset.theme||'auto',next=order[(order.indexOf(cur)+1)%3];
+      if(next==='auto'){delete document.documentElement.dataset.theme;localStorage.removeItem('dash-theme');}else{document.documentElement.dataset.theme=next;localStorage.setItem('dash-theme',next);}
+      themeLabel();}
+  }catch(err){alert(err.message);b.disabled=false;}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.dataset.due){try{await api('/api/task',{action:'due',id:e.target.dataset.due,due:e.target.value});load();}catch(err){alert(err.message);}}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='addTask') return;
+  e.preventDefault();
+  const f=new FormData(e.target);
+  try{await api('/api/task',{action:'add',text:f.get('text'),area:f.get('area'),due:f.get('due')});load();}catch(err){alert(err.message);}
+});
+function themeLabel(){$('theme').textContent={light:'светлая',dark:'тёмная'}[document.documentElement.dataset.theme]||'авто';}
+
+/* ── фоновые запуски: панель справа внизу ── */
+let pollTimer=null, wasRunning=false;
+async function pollJobs(){
+  clearTimeout(pollTimer);
+  try{J=await api('/api/jobs');}catch(e){}
+  const running=J.jobs.some(j=>j.status==='идёт');
+  if(wasRunning&&!running) load();   // запуск закончился — пересобрать страницу
+  wasRunning=running;
+  const p=$('jobs');
+  if(J.auth===false||showJobs||running){
+    p.hidden=false;
+    p.innerHTML=`<div class="lbl" style="margin:0 0 6px"><span class="ml">Запуски</span><button class="x" id="closeJobs" aria-label="Скрыть">×</button></div>
+      ${J.auth===false?`<p class="err">Фоновым запускам нужен вход в Claude Code.</p><button class="btn sm" id="login">Войти</button>`:''}
+      ${J.jobs.slice(0,6).map(j=>`<div class="job"><div class="head" style="display:flex;justify-content:space-between;gap:8px">
+        <span>${esc(j.label)}</span><span class="m ${j.status==='ошибка'?'sig':'mu'}">${esc(j.status)} · ${ru(j.started)}</span></div>
+        ${j.status==='идёт'?`<div class="m mu">шагов: ${j.steps}${j.last_tool?' · сейчас: '+esc(j.last_tool):''} <button class="btn ghost sm" data-stop="${esc(j.id)}">Остановить</button></div>`:''}
+        ${j.result?`<pre>${esc(j.result)}</pre>`:''}</div>`).join('')||'<p class="empty">Запусков ещё не было.</p>'}`;
+  } else p.hidden=true;
+  pollTimer=setTimeout(pollJobs,running?3000:20000);
+}
+
+themeLabel(); load(); pollJobs();
+</script>
+</body>
+</html>
