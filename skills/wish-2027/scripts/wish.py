@@ -142,7 +142,7 @@ def check(text):
 def signature(texts, name):
     """Подпись на языке пожелания: кириллица — русский, иначе английский. Для других языков есть --label."""
     ru = any('а' <= c <= 'я' or c == 'ё' for c in ' '.join(texts).lower())
-    return ('Пожелание от твоего ' if ru else 'A wish from your ') + name
+    return f'Пожелание от твоего {name} на 2027-й' if ru else f'A wish from your {name} for 2027'
 def who():
     e = os.environ
     if any(k.startswith('CODEX_') for k in e): return 'chatgpt'
